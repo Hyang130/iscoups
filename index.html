@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>日日顺 · 异常处置</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --primary: #1a56db;
+            --primary-light: #eff6ff;
+            --primary-dark: #1e40af;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+            --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --transition: 0.15s ease;
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin:0;
+        }
+
+        .entry-page {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+        .entry-page .logo {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .entry-page .logo i { color: var(--primary); }
+        .entry-page .sub {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 32px;
+        }
+        .entry-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .entry-cards { grid-template-columns: 1fr; }
+        }
+        .entry-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            text-align: center;
+        }
+        .entry-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+        }
+        .entry-card .icon {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: block;
+        }
+        .entry-card .title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .entry-card .desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .entry-card .badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .entry-card.customer .icon { color: var(--success); }
+        .entry-card.customer:hover { border-color: var(--success); }
+        .entry-card.customer .badge { background: #dcfce7; color: #166534; }
+
+        .app {
+            width: 100%;
+            max-width: 1440px;
+            height: 100%;
+            max-height: 920px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .app.active { display: flex; }
+
+        .header {
+            padding: 10px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            background: var(--card);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .header .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .header .brand i { color: var(--primary); font-size: 22px; }
+        .header .brand span { color: var(--text-secondary); font-weight: 400; font-size: 13px; }
+        .header .env-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .main { flex: 1; display: flex; overflow: hidden; }
+
+        .sidebar {
+            width: 270px;
+            min-width: 210px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 14px 12px;
+            background: var(--card);
+            flex-shrink: 0;
+        }
+        .sidebar.hidden { display: none; }
+        .sidebar .nav-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 0 12px 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .nav-tree { list-style: none; }
+        .nav-tree .category { margin-bottom: 2px; }
+        .nav-tree .category-header {
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            gap: 8px;
+            user-select: none;
+            transition: var(--transition);
+            color: var(--text-secondary);
+        }
+        .nav-tree .category-header:hover { background: var(--bg); color: var(--text); }
+        .nav-tree .category-header .arrow {
+            margin-left: auto;
+            transition: transform 0.25s;
+            font-size: 12px;
+        }
+        .nav-tree .category-header .arrow.open { transform: rotate(90deg); }
+        .nav-tree .scene-list {
+            list-style: none;
+            padding-left: 16px;
+            margin: 2px 0 6px;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease;
+        }
+        .nav-tree .scene-list.open { max-height: 600px; }
+        .nav-tree .scene-item {
+            padding: 4px 14px 4px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            position: relative;
+            margin: 2px 0;
+        }
+        .nav-tree .scene-item:hover { background: var(--bg); color: var(--text); }
+        .nav-tree .scene-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .nav-tree .scene-item.active::before {
+            content: "▸";
+            position: absolute;
+            left: 6px;
+            color: var(--primary);
+        }
+
+        .workspace {
+            flex: 1;
+            padding: 16px 24px;
+            overflow-y: auto;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+        }
+        .workspace::-webkit-scrollbar { width: 6px; }
+        .workspace::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .employee-panel { display: flex; flex-direction: column; flex:1; gap: 14px; }
+        .employee-panel.hidden { display: none; }
+
+        .query-area {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .query-area .row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .query-area .row .field {
+            flex: 1;
+            min-width: 130px;
+        }
+        .query-area .row .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .query-area .row .field input,
+        .query-area .row .field textarea {
+            width: 100%;
+            padding: 7px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--text);
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+        .query-area .row .field textarea { resize: vertical; min-height: 40px; }
+        .query-area .row .field input:focus,
+        .query-area .row .field textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,86,219,0.08);
+        }
+        .query-area .row .field .error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+        }
+        .query-area .bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .quick-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .quick-tag {
+            background: var(--bg);
+            padding: 3px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .quick-tag:hover { border-color: var(--primary); color: var(--primary); background: var(--card); }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 7px 26px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        .match-result {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            box-shadow: var(--shadow);
+            display: none;
+            border-left: 4px solid var(--success);
+        }
+        .match-result.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+        .match-result .info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .match-result .info .scene { font-weight: 600; font-size: 16px; }
+        .match-result .info .scene .cat { color: var(--primary); }
+        .match-result .info .badge {
+            background: var(--success);
+            color: #fff;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .match-result .tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .match-result .tags span { background: var(--bg); padding: 2px 12px; border-radius: 30px; }
+        .match-result .tags .weight { background: var(--primary-light); color: var(--primary); }
+
+        .candidate-list {
+            margin-top: 8px;
+            border-top: 1px dashed var(--border);
+            padding-top: 8px;
+        }
+        .candidate-list .title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .candidate-list .cand {
+            display: inline-block;
+            padding: 2px 12px;
+            margin: 2px 4px 2px 0;
+            border-radius: 20px;
+            font-size: 13px;
+            background: var(--bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .candidate-list .cand:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+        .candidate-list .cand .score {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        .solution-tabs {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 140px;
+        }
+        .solution-tabs.active { display: flex; animation: fadeIn 0.3s ease; }
+        .solution-tabs .tab-nav {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            padding: 0 14px;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        .solution-tabs .tab-nav button {
+            padding: 9px 16px;
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .solution-tabs .tab-nav button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .solution-tabs .tab-content {
+            padding: 14px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .solution-tabs .tab-pane { display: none; }
+        .solution-tabs .tab-pane.active { display: block; }
+        .solution-tabs .tab-pane .pane-title {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .solution-tabs .tab-pane .pane-body {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+        }
+        .solution-tabs .tab-pane .pane-body ol { padding-left: 18px; }
+        .pay-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .pay-table th {
+            background: var(--primary);
+            color: #fff;
+            padding: 5px 12px;
+            text-align: left;
+            font-weight: 500;
+        }
+        .pay-table td { padding: 5px 12px; border-bottom: 1px solid var(--border); }
+        .copy-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 3px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            transition: var(--transition);
+        }
+        .copy-btn:hover { background: var(--primary-dark); }
+        .note-box {
+            background: #fef9f0;
+            border-left: 4px solid var(--warning);
+            padding: 10px 14px;
+            border-radius: 6px;
+            color: #92400e;
+        }
+
+        .footer-actions {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            padding: 5px 18px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+        /* 客户面板 */
+        .customer-panel {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 16px 20px 16px 20px;
+            background: var(--bg);
+            overflow: hidden;
+        }
+        .customer-panel.active { display: flex; }
+
+        .customer-panel .assistant-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            margin-bottom: 10px;
+        }
+        .customer-panel .assistant-header .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: var(--primary);
+        }
+        .customer-panel .assistant-header .info h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .customer-panel .assistant-header .info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 8px 0 8px 0;
+            min-height: 0;
+        }
+        .chat-container::-webkit-scrollbar { width: 5px; }
+        .chat-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            max-width: 92%;
+            animation: fadeIn 0.25s ease;
+        }
+        .chat-message .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+        .chat-message .bubble {
+            background: var(--card);
+            padding: 12px 16px;
+            border-radius: 12px 12px 12px 4px;
+            box-shadow: var(--shadow);
+            line-height: 1.6;
+            font-size: 14px;
+            color: var(--text);
+        }
+        .chat-message .bubble .time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: block;
+        }
+        .chat-message .bubble .status-badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .chat-message .bubble .status-badge.resolved { background: #dcfce7; color: #166534; }
+        .chat-message .bubble .status-badge.processing { background: #fef3c7; color: #92400e; }
+        .chat-message .bubble .status-badge.pending { background: #fee2e2; color: #991b1b; }
+
+        .chat-message .bubble .script-box {
+            background: var(--primary-light);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            border-left: 3px solid var(--primary);
+        }
+        .chat-message .bubble .script-box .label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--primary);
+        }
+        .chat-message .bubble .script-box .text {
+            font-size: 14px;
+            color: var(--text);
+            margin-top: 2px;
+        }
+        .chat-message .bubble .compensation-box {
+            background: #f0fdf4;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            border-left: 3px solid var(--success);
+            font-size: 14px;
+            color: #166534;
+        }
+        .chat-message .bubble .compensation-box .label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--success);
+        }
+        .chat-message .bubble .comfort {
+            background: #fef9f0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            border-left: 3px solid var(--warning);
+            font-size: 14px;
+            color: #92400e;
+        }
+        .chat-message .bubble .comfort i { color: var(--warning); margin-right: 4px; }
+        .chat-message .bubble .progress-note {
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: var(--bg);
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .chat-message.user .bubble {
+            background: var(--primary);
+            color: #fff;
+            border-radius: 12px 12px 4px 12px;
+        }
+        .chat-message.user .bubble .time { color: rgba(255,255,255,0.7); }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+            background: var(--bg);
+            flex-wrap: wrap;
+        }
+        .chat-input-area .input-wrapper {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            min-width: 200px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 8px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 30px;
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+            background: var(--card);
+            min-width: 100px;
+        }
+        .chat-input-area input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,86,219,0.08);
+        }
+        .chat-input-area input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .chat-input-area .btn-send {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .chat-input-area .btn-send:hover { background: var(--primary-dark); }
+        .chat-input-area .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .chat-input-area .feedback-btn-wrapper {
+            display: flex;
+            align-items: center;
+        }
+        .chat-input-area .btn-feedback-customer {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .chat-input-area .btn-feedback-customer:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* 意见箱（仅员工端） */
+        .feedback-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            margin-top: 16px;
+            padding: 14px 18px;
+            flex-shrink: 0;
+            max-height: 200px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+        }
+        .feedback-box .fb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            margin-bottom: 8px;
+        }
+        .feedback-box .fb-header .title {
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .feedback-box .fb-header .title i { color: var(--warning); }
+        .feedback-box .fb-header .count {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg);
+            padding: 1px 12px;
+            border-radius: 30px;
+        }
+        .feedback-box .fb-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            padding-right: 4px;
+        }
+        .feedback-box .fb-list::-webkit-scrollbar { width: 4px; }
+        .feedback-box .fb-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .fb-item {
+            background: var(--bg);
+            border-radius: 6px;
+            padding: 8px 12px;
+            border-left: 3px solid var(--primary);
+            animation: fadeIn 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .fb-item .fb-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .fb-item .fb-top .source {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 0 10px;
+            border-radius: 30px;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .fb-item .fb-top .source.customer { background: #dcfce7; color: #166534; }
+        .fb-item .fb-top .time {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .fb-item .fb-content {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .fb-item .fb-content .order-tag {
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: var(--card);
+            padding: 0 8px;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+        .fb-item .fb-status {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 0 10px;
+            border-radius: 30px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .fb-item .fb-status.done { background: #dcfce7; color: #166534; }
+        .fb-item .fb-status.rejected { background: #fee2e2; color: #991b1b; }
+        .fb-item .fb-status .fa-check { color: var(--success); }
+        .fb-item .fb-status .fa-clock { color: var(--warning); }
+        .fb-item .fb-status .fa-times { color: var(--danger); }
+
+        .fb-empty {
+            text-align: center;
+            padding: 16px 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .fb-empty i { font-size: 28px; opacity: 0.3; display: block; margin-bottom: 6px; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            color: var(--text);
+            padding: 8px 24px;
+            border-radius: 40px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            border: 1px solid var(--border);
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            font-size: 13px;
+        }
+        .toast.show { opacity: 1; pointer-events: auto; }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.success { border-left: 4px solid var(--success); }
+
+        .modal-overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            max-width: 460px;
+            width: 90%;
+            padding: 22px 26px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-box h3 { margin-bottom: 4px; display: flex; align-items: center; gap: 10px; font-size: 18px; }
+        .modal-box .sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+        .modal-box label { display: block; font-weight: 500; margin-top: 10px; margin-bottom: 3px; font-size: 14px; }
+        .modal-box textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+        }
+        .modal-box .info-row {
+            background: var(--bg);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 6px 0;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .modal-actions .btn {
+            padding: 6px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .modal-actions .btn-primary { background: var(--primary); color: #fff; }
+        .modal-actions .btn-primary:hover { background: var(--primary-dark); }
+        .modal-actions .btn-secondary { background: var(--border); color: var(--text-secondary); }
+        .modal-actions .btn-secondary:hover { background: #cbd5e1; }
+
+        @media (max-width: 768px) {
+            .app { max-height: none; height: 100vh; border-radius: 0; }
+            .main { flex-direction: column; }
+            .sidebar { width: 100%; min-width: unset; border-right: none; border-bottom: 1px solid var(--border); max-height: 160px; }
+            .workspace { padding: 12px; }
+            .query-area .row { flex-direction: column; align-items: stretch; }
+            .solution-tabs .tab-nav button { padding: 7px 12px; font-size: 12px; }
+            .customer-panel { padding: 12px; }
+            .chat-message { max-width: 95%; }
+            .entry-cards { grid-template-columns: 1fr; }
+            .chat-input-area { flex-direction: column; }
+            .chat-input-area .input-wrapper { width: 100%; }
+            .chat-input-area .feedback-btn-wrapper { width: 100%; }
+            .chat-input-area .btn-feedback-customer { width: 100%; justify-content: center; }
+            .feedback-box { max-height: 160px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 入口页 ===== -->
+<div class="entry-page" id="entryPage">
+    <div class="logo"><i class="fas fa-headset"></i> 日日顺 · 异常处置</div>
+    <div class="sub">大件物流三级知识库 · AI人机协同</div>
+    <div class="entry-cards">
+        <div class="entry-card" onclick="enterApp('employee')">
+            <span class="icon"><i class="fas fa-user-tie"></i></span>
+            <div class="title">员工入口</div>
+            <div class="desc">配送员 · 客服 · 运营管理者<br />查询方案、复制话术、提交反馈</div>
+            <span class="badge"><i class="fas fa-shield-alt"></i> 内部权限</span>
+        </div>
+        <div class="entry-card customer" onclick="enterApp('customer')">
+            <span class="icon"><i class="fas fa-robot"></i></span>
+            <div class="title">小助手 · 客户服务</div>
+            <div class="desc">智能对话 · 查进度 · 得答复 · 获安抚 · 提建议</div>
+            <span class="badge"><i class="fas fa-comment-dots"></i> 即时响应</span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="app" id="appContainer">
+    <header class="header">
+        <div class="brand" onclick="goBack()">
+            <i class="fas fa-arrow-left" style="font-size:16px;color:var(--text-secondary);"></i>
+            <i class="fas fa-headset"></i> 日日顺
+            <span id="appTitle">· 员工端</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span class="env-tag"><i class="fas fa-shield-alt"></i> 内网 · 权限隔离</span>
+        </div>
+    </header>
+
+    <div class="main">
+        <aside class="sidebar" id="sidebar">
+            <div class="nav-label"><i class="fas fa-sitemap"></i> 三级知识库</div>
+            <ul class="nav-tree" id="navTree"></ul>
+        </aside>
+
+        <div class="workspace" id="workspace">
+
+            <!-- 员工面板 -->
+            <div class="employee-panel" id="employeePanel">
+                <div class="query-area">
+                    <div class="row">
+                        <div class="field" style="flex:0.7;">
+                            <label><i class="fas fa-hashtag"></i> 运单号</label>
+                            <input type="text" id="orderInput" placeholder="DDL20260623001034" value="DDL20260623001034" />
+                        </div>
+                        <div class="field" style="flex:1.5;">
+                            <label><i class="fas fa-pen"></i> 异常描述 <span style="color:var(--danger);font-weight:400;">*</span></label>
+                            <textarea id="descInput" rows="1" placeholder="请描述异常情况…">外包装有明显凹陷，客户要求开箱验货</textarea>
+                        </div>
+                        <div class="field" style="flex:0.6;">
+                            <label><i class="fas fa-image"></i> 现场照片</label>
+                            <input type="file" id="fileInput" accept="image/*" style="padding:5px;" />
+                        </div>
+                    </div>
+                    <div class="bottom-row">
+                        <div class="quick-tags">
+                            <span class="quick-tag" data-desc="包装破损，内部可能受损">📦 货损</span>
+                            <span class="quick-tag" data-desc="小区无电梯，楼道狭窄">🚪 入户难</span>
+                            <span class="quick-tag" data-desc="交通管制，无法按时送达">⏰ 延误</span>
+                            <span class="quick-tag" data-desc="安装不达标，客户投诉">🤝 纠纷</span>
+                        </div>
+                        <button class="btn-primary" id="submitBtn"><i class="fas fa-search"></i> 匹配方案</button>
+                    </div>
+                </div>
+
+                <div class="match-result" id="matchResult">
+                    <div class="info">
+                        <span class="scene"><span class="cat" id="resultCategory">货物破损</span> · <span id="resultScene">外包装完好但内部磕碰</span></span>
+                        <span class="badge" id="matchBadge">已匹配</span>
+                    </div>
+                    <div class="tags">
+                        <span><i class="fas fa-tag"></i> 单一异常</span>
+                        <span class="weight" id="matchWeight">匹配度: 92%</span>
+                    </div>
+                    <div class="candidate-list" id="candidateList" style="display:none;">
+                        <div class="title">其他可能匹配（点击切换）</div>
+                        <div id="candidateItems"></div>
+                    </div>
+                </div>
+
+                <div class="solution-tabs" id="solutionTabs">
+                    <div class="tab-nav" id="tabNav">
+                        <button class="active" data-tab="steps"><i class="fas fa-list-ol"></i> 处置步骤</button>
+                        <button data-tab="script"><i class="fas fa-comment"></i> 安抚话术</button>
+                        <button data-tab="compensation"><i class="fas fa-hand-holding-usd"></i> 赔付标准</button>
+                        <button data-tab="case"><i class="fas fa-clipboard-check"></i> 案例</button>
+                        <button data-tab="note"><i class="fas fa-exclamation-triangle"></i> 注意事项</button>
+                    </div>
+                    <div class="tab-content" id="tabContent"></div>
+                </div>
+
+                <div class="footer-actions">
+                    <span style="font-size:13px;color:var(--text-secondary);"><i class="fas fa-lightbulb"></i> 有更好的处置方式？提交优化建议</span>
+                    <button class="btn-outline" id="feedbackBtn"><i class="fas fa-pen"></i> 提交建议</button>
+                </div>
+
+                <!-- 意见箱（仅员工端） -->
+                <div class="feedback-box" id="feedbackBox">
+                    <div class="fb-header">
+                        <div class="title"><i class="fas fa-inbox"></i> 意见箱</div>
+                        <span class="count" id="fbCount">0 条</span>
+                    </div>
+                    <div class="fb-list" id="fbList">
+                        <div class="fb-empty">
+                            <i class="fas fa-comment-dots"></i>
+                            暂无建议，欢迎提交
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 客户面板 -->
+            <div class="customer-panel" id="customerPanel">
+                <div class="assistant-header">
+                    <div class="avatar"><i class="fas fa-robot"></i></div>
+                    <div class="info">
+                        <h2>智能小助手</h2>
+                        <p>说句话，我帮您查进度、给答复、做安抚</p>
+                    </div>
+                </div>
+
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-message">
+                        <div class="avatar-sm"><i class="fas fa-robot"></i></div>
+                        <div class="bubble">
+                            👋 您好！我是日日顺异常服务小助手。<br />
+                            您可以直接告诉我您的运单号和遇到的问题，例如：<br />
+                            <span style="color:var(--primary);">"DDL20260623001034 货找不到了"</span><br />
+                            或 <span style="color:var(--primary);">"DDL20260623001034 电话打不通"</span>
+                            <span class="time" id="welcomeTime"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="input-wrapper">
+                        <input type="text" id="chatInput" placeholder="输入您的问题…" />
+                        <button class="btn-send" id="chatSendBtn"><i class="fas fa-paper-plane"></i> 发送</button>
+                    </div>
+                    <div class="feedback-btn-wrapper">
+                        <button class="btn-feedback-customer" id="customerFeedbackBtn"><i class="fas fa-pen"></i> 提交建议</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 员工反馈模态框 -->
+<div class="modal-overlay" id="feedbackModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-comment-dots" style="color:var(--primary);"></i> 优化建议</h3>
+        <div class="sub">您的反馈将推动知识库迭代</div>
+        <div class="info-row">场景：<span id="modalSceneName">—</span> ｜ 用户：配送员</div>
+        <label for="fbText">建议内容 <span style="color:var(--danger);font-weight:400;">*</span></label>
+        <textarea id="fbText" placeholder="描述优化点或新场景…"></textarea>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="modalCancel">取消</button>
+            <button class="btn btn-primary" id="modalSubmit">提交</button>
+        </div>
+    </div>
+</div>
+
+<!-- 客户反馈模态框 -->
+<div class="modal-overlay" id="customerFeedbackModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-comment-dots" style="color:var(--success);"></i> 优化建议</h3>
+        <div class="sub">您的建议将帮助我们改进服务</div>
+        <div class="info-row">运单号：<span id="customerFbOrder">—</span> ｜ 用户：客户</div>
+        <label for="customerFbText">建议内容 <span style="color:var(--danger);font-weight:400;">*</span></label>
+        <textarea id="customerFbText" placeholder="请描述您的建议或遇到的问题…"></textarea>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="customerFbCancel">取消</button>
+            <button class="btn btn-primary" id="customerFbSubmit">提交</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================================================================
+    // 知识库（精简数据，保留核心场景）
+    // ================================================================
+    const knowledgeData = [
+        { id:'cat1', name:'货物破损', icon:'fa-box-open', scenes: [
+            { id:'s1-1', name:'外包装完好但内部磕碰',
+              keywords: ['外包装完好','内部磕碰','缓冲','泡沫','移位','机身凹陷','划痕','里面坏了','内伤'],
+              cause:'干线运输急刹、中转装卸抛放，缓冲泡沫移位，机身磕碰凹陷。',
+              steps:['现场协同客户开箱，六面拍摄外包装+破损特写；','致歉并明确物流责任；','同步网点客服上传照片；','按标准协商赔付；','系统更新订单状态。'],
+              script:'实在不好意思，运输途中缓冲没做好导致机器磕碰，责任完全在我们物流，我马上按公司标准给您处理。',
+              compensation:[{level:'轻微划痕凹陷',criteria:'功能完好',amount:'售价5%-10%',approval:'配送员'},{level:'功能受损',criteria:'无法使用',amount:'全额维修/换新',approval:'网点经理'}],
+              compensationSummary:'轻微划痕：赔付售价5%-10%；功能受损：全额维修或换新。',
+              case:'滚筒洗衣机外包装完好，开箱侧面板凹陷，赔付8%货款，客户认可。',
+              note:'留存完整影像证据，避免纠纷。'
+            },
+            { id:'s1-2', name:'外包装破损导致内部损坏',
+              keywords: ['外包装破损','撕裂','穿孔','划伤','挤压','纸箱破','货损','包装坏了','箱子坏'],
+              cause:'中转分拣、搬运剐蹭，外包装撕裂穿孔，划伤挤压机身。',
+              steps:['拍摄破损外箱及内机受损位置；','禁止引导客户先签收；','同步售后申请工单；','分档处置：轻微划伤现场赔付，变形/断裂换新；','订单标记货损滞留。'],
+              script:'非常抱歉，外包装破损伤到机器，您不用签收，我立刻上报公司给您安排维修或换新，全程跟进。',
+              compensation:[{level:'外观中度损伤',criteria:'明显划痕',amount:'售价10%-20%',approval:'网点经理'},{level:'机身变形',criteria:'影响功能',amount:'免费换新',approval:'区域负责人'}],
+              compensationSummary:'中度损伤：赔付售价10%-20%；机身变形/零件断裂：免费换新。',
+              case:'冰箱外包装撕裂，门板划痕，赔付15%货款，客户接受。',
+              note:'禁止引导签收，全程录像。'
+            },
+            { id:'s1-3', name:'货物泡水受潮',
+              keywords: ['泡水','受潮','水渍','进水','淋湿','潮湿','浸水','打湿了','湿了','水泡','渗水'],
+              cause:'雨天防护不到位、仓库漏雨、车厢渗水，纸箱及电路受潮。',
+              steps:['隔离受潮货物，禁止通电；','多角度拍摄水渍；','联系调度，禁止交付；','轻度受潮烘干补偿，电路进水退换；','登记天气环境，区分责任。'],
+              script:'对不起，货物进水受潮，存在安全隐患，不能签收，马上给您调换全新机器。',
+              compensation:[{level:'外壳水渍',criteria:'无电路损伤',amount:'售价10%',approval:'网点经理'},{level:'电路进水',criteria:'生锈',amount:'无条件换新',approval:'区域负责人'}],
+              compensationSummary:'外壳水渍：赔付售价10%；电路进水/生锈：无条件换新。',
+              case:'雨天热水器纸箱浸湿，电路板受潮，次日换新机。',
+              note:'禁止通电测试，受潮货物单独存放。'
+            },
+            { id:'s1-4', name:'配件缺失、错件少件',
+              keywords: ['缺件','少件','配件缺失','漏装','没配件','支架缺失','螺丝少','少了一个','配件','漏了','少了东西'],
+              cause:'仓库打包漏装、分拣混淆、中转丢失。',
+              steps:['核对配件清单，记录缺失型号；','告知客户补发时效；','仓库加急补发；','影响安装协商补偿或二次上门；','记录打包失误，内部整改。'],
+              script:'抱歉仓库遗漏配件，我已联系加急补发，3天内送到并免费安装。',
+              compensation:[{level:'小件漏发',criteria:'不影响主体',amount:'补发+50元服务补偿',approval:'客服'},{level:'核心配件缺失',criteria:'影响安装',amount:'整机换新或赔付3%-8%',approval:'网点经理'}],
+              compensationSummary:'小件漏发：免费补发+50元服务补偿；核心配件缺失：整机换新或赔付3%-8%。',
+              case:'空调缺外机支架，补发+50元券，3天后安装完成。',
+              note:'明确补发时效，拍照清单。'
+            }
+        ]},
+        { id:'cat2', name:'配送延误', icon:'fa-clock', scenes: [
+            { id:'s2-1', name:'不可抗力延误（暴雨/封路）',
+              keywords: ['暴雨','封路','交通管制','暴雪','台风','洪水','天气','下大雨','路封了','停运','积水'],
+              cause:'极端天气、交通管制，无法按时送达。',
+              steps:['提前30分钟电话+短信通知；','系统标记不可抗力；','客户不接受则预约次日优先；','客服调取路况凭证；','免除时效考核。'],
+              script:'非常抱歉，前方道路临时管制/暴雨封路，今天无法送到，已预约明天上午优先派送。',
+              compensation:[{level:'不可抗力',criteria:'客观',amount:'无现金赔付，可赠30元服务券',approval:'网点经理'}],
+              compensationSummary:'不可抗力无现金赔付，可赠30元服务券。',
+              case:'暴雨积水，配送员提前通知改期，赠30元清洗券化解投诉。',
+              note:'提前通知，保存凭证。'
+            },
+            { id:'s2-2', name:'干线爆仓、中转积压延误',
+              keywords: ['爆仓','积压','中转','分拣','货量','大促','堆压','仓库积','货多','忙碌','拥堵'],
+              cause:'大促货量暴增，中转仓积压。',
+              steps:['客服每日同步到货进度；','配送员无货可装时致电客户；','区分短期/长期积压；','超48小时专项安抚；','反馈运力优化建议。'],
+              script:'抱歉大促仓库积压，您的货品预计后天送达，已登记加急。',
+              compensation:[{level:'积压1天内',criteria:'正常',amount:'无赔付'},{level:'超48小时',criteria:'等待长',amount:'售价2%-5%优惠券（最高200）',approval:'网点经理'}],
+              compensationSummary:'积压1天内无赔付；超48小时赔付售价2%-5%优惠券（最高200元）。',
+              case:'618爆仓延误3天，赔付120元维修券，客户同意。',
+              note:'区分时长，超48小时主动安抚。'
+            },
+            { id:'s2-3', name:'客户预约时间冲突临时改期',
+              keywords: ['改期','改时间','临时改','时间冲突','重新约','另约','换时间','提前','推迟','没空','有事','不在家','改天'],
+              cause:'客户临时外出/上班，错过派送。',
+              steps:['多次联系未果短信告知；','记录新时段同步调度；','标记“客户自主改期”，免二次费用；','客服回访确认；','禁止负面情绪。'],
+              script:'理解您临时有事，重新预约时间，下次提前半小时确认。',
+              compensation:[{level:'客户自身原因',criteria:'非物流责任',amount:'无补偿，二次免费上门'}],
+              compensationSummary:'客户原因改期无补偿，二次上门免费。',
+              case:'客户加班改期周日上午，准时完成。',
+              note:'提前半小时再确认，系统备注。'
+            }
+        ]},
+        { id:'cat3', name:'入户难题', icon:'fa-door-open', scenes: [
+            { id:'s3-1', name:'楼道狭窄步梯尺寸不足',
+              keywords: ['楼道窄','步梯','楼梯','转角','上楼','抬不上','老小区','无电梯','楼道小','搬不动'],
+              cause:'老小区楼道窄、转角小，大件无法转弯。',
+              steps:['测量楼道门洞尺寸拍照；','提供拆门/吊装/换小尺寸方案；','明示吊装收费标准；','不接受则暂缓或退货；','记录户型台账。'],
+              script:'刚测量楼道空间，大件无法抬上去，有吊装/拆门方案，您看哪种合适。',
+              compensation:[{level:'尺寸不兼容',criteria:'客观限制',amount:'无赔付；若前端未提示可减免50%吊装费',approval:'网点经理'}],
+              compensationSummary:'尺寸限制无赔付；前端未提示可减免50%吊装费。',
+              case:'老楼转角狭小，选择吊装，减免一半费用。',
+              note:'现场测量拍照，建立台账。'
+            },
+            { id:'s3-2', name:'电梯狭小载重不足',
+              keywords: ['电梯小','电梯窄','轿厢','载重','电梯放不下','电梯进不去','电梯太小','超重','空间不够'],
+              cause:'电梯轿厢小、载重低，无法容纳大件。',
+              steps:['测量电梯尺寸载重，拍照；','协商拆分/人工/吊装；','明示阶梯费用；','拒绝付费则协商退货；','建立小区电梯档案。'],
+              script:'电梯空间不足，走楼梯需阶梯服务费，我给您算费用。',
+              compensation:[{level:'电梯先天不足',criteria:'客观',amount:'无赔付；若页面未提示补贴30元搬运券',approval:'网点经理'}],
+              compensationSummary:'电梯限制无赔付；页面未提示补贴30元搬运券。',
+              case:'电梯放不下冰箱，客户选人工搬运，补贴30元券。',
+              note:'测量参数，明示费用。'
+            },
+            { id:'s3-3', name:'小区门禁/物业管控禁止货车进入',
+              keywords: ['门禁','物业','货车禁','不让进','封闭','保安','门卫','禁止货车','不让货车进','管得严'],
+              cause:'高端小区封闭管理，货车禁入。',
+              steps:['联系客户协调物业放行；','长期禁入则门口卸货，客户自搬；','预约放行时段二次配送；','禁止冲突；','客服沟通长期规则。'],
+              script:'物业不让货车进，麻烦您沟通放行，或门口卸货您安排人搬。',
+              compensation:[{level:'物业管控',criteria:'第三方',amount:'无现金赔付，免费二次上门'}],
+              compensationSummary:'物业管控无赔付，免费二次上门。',
+              case:'别墅区货车禁入，客户协调放行，完成配送。',
+              note:'禁止冲突，记录物业规则。'
+            },
+            { id:'s3-4', name:'室内门体过小无法进入家电',
+              keywords: ['门宽','门框','门进不去','门小','入户门','门洞','房门','进不了门','门太窄','过不去'],
+              cause:'入户门宽度不足，拆包后仍无法进门。',
+              steps:['测量门洞拍照；','提供拆门/换小规格/吊装方案；','明示拆门费用；','不同意则暂缓或退货；','记录门槛尺寸。'],
+              script:'家门宽度不够，可临时拆门搬运，完工复原，费用明示。',
+              compensation:[{level:'门洞限制',criteria:'客观',amount:'无赔付；若商品页未标注尺寸，全额减免拆门费',approval:'网点经理'}],
+              compensationSummary:'门洞限制无赔付；商品页未标注尺寸，全额减免拆门费。',
+              case:'主卧门窄，拆门入户，因页面无提示免收费用。',
+              note:'测量拍照，记录尺寸。'
+            }
+        ]},
+        { id:'cat4', name:'订单变动', icon:'fa-exchange-alt', scenes: [
+            { id:'s4-1', name:'同城/异地改收货地址',
+              keywords: ['改地址','换地址','搬家','换收货','改收货','地址变更','同城','异地','新地址','换地方','改小区'],
+              cause:'客户搬家或地址错误。',
+              steps:['同城改址：联系调度调整，无额外费用；','异地改址：告知差价，客户承担；','拒绝承担则原地址或退货；','系统更新地址，新旧备注；','客服回访确认。'],
+              script:'同城改址免费，异地跨城市会产生运费差价，我给您说明。',
+              compensation:[{level:'同城改址',criteria:'同城',amount:'无费用'},{level:'异地改址',criteria:'跨城',amount:'差价由客户承担'}],
+              compensationSummary:'同城改址免费；异地改址差价客户承担。',
+              case:'同城搬家，调度改址，正常派送未加收。',
+              note:'明确告知差价，新旧地址备注。'
+            },
+            { id:'s4-2', name:'客户无理由现场拒收',
+              keywords: ['拒收','不想要','不收了','不要了','退回','现场拒','拒签','不想买了','取消','后悔了','不需要了'],
+              cause:'客户喜好改变，未开箱拒收。',
+              steps:['耐心询问原因，全程录音；','区分无理由/质量问题；','告知返程物流扣费；','货物拉回，标记退货；','客服跟进退款。'],
+              script:'理解您暂时不需要，拒收没问题，返程会产生物流成本，退款会扣除相应费用。',
+              compensation:[{level:'个人无理由',criteria:'非质量',amount:'扣除返程物流费'},{level:'质量/物流问题',criteria:'我方责任',amount:'全额退款无扣费'}],
+              compensationSummary:'个人原因拒收扣除返程物流费；质量问题拒收全额退款。',
+              case:'沙发不喜欢拒收，扣除返程费后退款。',
+              note:'全程录音，区分原因。'
+            },
+            { id:'s4-3', name:'商品质量/物流问题合理拒收',
+              keywords: ['商品质量','质量问题','有破损','开箱坏','打开坏了','验货不行','问题拒收','质量不好','坏了','有毛病','不合格'],
+              cause:'货物破损、错件、受潮，客户拒收。',
+              steps:['取证破损，主动认同客户；','启动换新/退款工单；','询问客户需求；','货物拉回隔离；','全程跟进进度。'],
+              script:'您拒收完全合理，我马上登记，您看重新发货还是全额退款？',
+              compensation:[{level:'物流/质量问题',criteria:'我方责任',amount:'全额退款；补发新机额外赔付3%补偿券'}],
+              compensationSummary:'我方责任全额退款；补发新机额外赔付3%补偿券。',
+              case:'电视破损，客户拒收，换新机并赔付80元券。',
+              note:'不强行签收，货物拉回。'
+            },
+            { id:'s4-4', name:'客户电话失联/关机/空号',
+              keywords: ['电话打不通','失联','关机','空号','停机','联系不上','打不通','不接','无人接听','电话没人接','号码错','联系不到'],
+              cause:'预留电话错误、关机、停机。',
+              steps:['首次拨打后隔5分钟再打，并短信；','三次失败拍照留存；','货物拉回暂存，标记失联；','客服调取备用号；','超3天申请暂缓或退货。'],
+              script:'之前多次联系不上，货品已拉回网点保管，您现在告知收货时间。',
+              compensation:[{level:'客户预留错误',criteria:'客户责任',amount:'无赔付'},{level:'系统录入错误',criteria:'我方责任',amount:'免费二次配送+20元券'}],
+              compensationSummary:'客户预留错误无赔付；系统录入错误免费二次配送+20元券。',
+              case:'预留空号，客服通过平台联系，次日免费配送并赠20元券。',
+              note:'三次失败后拉回，区分责任。'
+            },
+            { id:'s4-5', name:'货物丢失/未送达',
+              keywords: ['货不见了','货丢了','找不到货','包裹丢了','没收到货','找不到了','物流没更新','签收没收到','货在哪','没送到','不见了','丢了','丢失','货没到','快递丢了','货没了','货找不到了'],
+              cause:'运输途中货物丢失、中转错分、末端派送错放或被他人误取。',
+              steps:['安抚客户，记录客户诉求；','立即查询物流轨迹，确认最后揽收/中转节点；','启动内部核实流程，联系对应网点核查；','24小时内反馈初步核查结果；','确认丢失后启动赔付，同步客户处理方案。'],
+              script:'非常抱歉，您的货物在运输途中出现了异常，我们正在紧急核实具体位置和原因，24小时内给您答复。请放心，我们会负责到底。',
+              compensation:[{level:'确认丢失',criteria:'物流责任',amount:'全额退款或补发+赔付售价10%-15%补偿券',approval:'区域负责人'}],
+              compensationSummary:'确认丢失：全额退款或补发新机 + 赔付售价10%-15%补偿券。',
+              case:'客户反馈未收到货，物流显示已签收。经核实为快递柜错放，3小时内找回并重新派送，赔付50元券。',
+              note:'全程录音，保持与客户同步进度，避免被动。'
+            }
+        ]},
+        { id:'cat5', name:'售后纠纷', icon:'fa-handshake', scenes: [
+            { id:'s5-1', name:'安装条件不达标引发争议',
+              keywords: ['安装条件','不达标','没电源','无排水','承重','墙面','安装环境','没有电源','没有排水','装不了'],
+              cause:'客户家中无电源/排水/承重不足。',
+              steps:['排查环境拍照告知；','提供整改方案；','整改后预约二次上门免费；','拒绝整改则拒绝安装；','记录环境信息。'],
+              script:'目前缺少排水/承重不够，强行安装有风险，您整改后我再来免费安装。',
+              compensation:[{level:'环境不达标',criteria:'客观',amount:'无赔付；若页面未标注补贴30元配件券'}],
+              compensationSummary:'环境不达标无赔付；页面未标注补贴30元配件券。',
+              case:'洗衣机无排水口，客户改造后二次上门。',
+              note:'不违规安装，明确风险。'
+            },
+            { id:'s5-2', name:'配送超时客户时效投诉',
+              keywords: ['超时','晚了','等太久','迟到','投诉时效','时间超了','送太慢','还没到','过了时间','等了好久','怎么还没到'],
+              cause:'网点排班/调度失误，超时。',
+              steps:['诚恳致歉，说明内部原因；','实时同步位置；','送达后主动提供补偿；','客服登记投诉工单；','内部复盘优化排班。'],
+              script:'非常抱歉内部调度失误，耽误您时间，我给您申请补偿。',
+              compensation:[{level:'超时1-3小时',criteria:'调度失误',amount:'30-80元服务券'},{level:'超时半天以上',criteria:'严重',amount:'售价3%-5%现金'}],
+              compensationSummary:'超时1-3小时：30-80元服务券；超时半天以上：售价3%-5%现金。',
+              case:'超时4小时，赔付100元券，客户撤销投诉。',
+              note:'诚恳致歉，实时同步。'
+            },
+            { id:'s5-3', name:'服务态度/沟通冲突投诉',
+              keywords: ['态度差','服务差','语气','生硬','争执','骂人','投诉态度','说话难听','态度不好','凶人'],
+              cause:'语气生硬、争执、消极服务。',
+              steps:['客服2小时内回访致歉；','调取录音核实；','提供安抚补偿；','涉事人员复训；','更新话术库。'],
+              script:'非常抱歉师傅沟通方式让您不舒服，已严肃整改，特为您申请补偿。',
+              compensation:[{level:'态度问题属实',criteria:'核实',amount:'50-150元服务券'}],
+              compensationSummary:'态度问题核实属实：50-150元服务券。',
+              case:'沟通急躁投诉，经理致歉赔80元券并培训。',
+              note:'2小时回访，调取录音。'
+            },
+            { id:'s5-4', name:'安装规格/收费标准争议',
+              keywords: ['安装费','收费','加价','管线','乱收费','多收钱','安装价格','收费标准','价目表','收多了','贵了','收费不合理'],
+              cause:'配件收费客户不知情。',
+              steps:['提前出示统一价目表；','客户质疑则暂停，调取总部标准；','乱加价则减免并追责；','不接受则协商简化方案；','前端公示收费标准。'],
+              script:'所有收费总部统一定价，价目表现在给您看，确认再施工。',
+              compensation:[{level:'未提前告知加价',criteria:'投诉',amount:'免除费用+50元安抚券'},{level:'知情后消费',criteria:'无争议',amount:'无赔付'}],
+              compensationSummary:'未提前告知加价：免除费用+50元安抚券。',
+              case:'空调加长管线未提前告知，免除全部费用并赠清洗服务。',
+              note:'提前出示价目表，收费存疑则暂停。'
+            }
+        ]}
+    ];
+
+    // ================================================================
+    // 匹配引擎
+    // ================================================================
+    function matchByKeywords(desc) {
+        const results = [];
+        for (let cat of knowledgeData) {
+            for (let scene of cat.scenes) {
+                let score = 0;
+                for (let kw of scene.keywords || []) {
+                    if (desc.includes(kw)) {
+                        const weight = kw.length >= 6 ? 3 : (kw.length >= 4 ? 2 : 1);
+                        score += (scene.id === 's4-5') ? weight * 2 : weight;
+                        continue;
+                    }
+                    const kwClean = kw.replace(/[（(，、,，)]/g, '').trim();
+                    if (kwClean.length >= 3) {
+                        for (let i = 0; i <= kwClean.length - 2; i++) {
+                            const part = kwClean.substring(i, i + 2);
+                            if (part.length >= 2 && desc.includes(part)) {
+                                score += (scene.id === 's4-5') ? 2 : 1;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (scene.id === 's4-5') {
+                    const lostWords = ['找不到','丢了','丢失','不见了','消失','货没到','没收到','找不到了','货不见了','少货','包裹丢了','快递丢了','货没了','货找不到了'];
+                    for (let lw of lostWords) {
+                        if (desc.includes(lw)) { score += 10; break; }
+                    }
+                }
+                const nameParts = scene.name.split(/[（(，、,，)]/);
+                for (let p of nameParts) {
+                    if (p.trim().length >= 3 && desc.includes(p.trim())) score += 2;
+                }
+                if (score >= 1) results.push({ cat, scene, score, total: scene.keywords ? scene.keywords.length : 1 });
+            }
+        }
+        results.sort((a, b) => b.score - a.score);
+        return results;
+    }
+
+    function calcMatchPercent(score, total) {
+        if (total === 0 || score === 0) return 5;
+        const maxPossible = total * 3 + 8 + 10;
+        return Math.min(Math.max(Math.round((score / maxPossible) * 100), 5), 95);
+    }
+
+    function isChitChat(text) {
+        const clean = text.replace(/[，。！？、,.\s]/g, '').trim();
+        if (clean.length <= 2) return true;
+        const patterns = ['哦','嗯','啊','好的','谢谢','感谢','好','行','ok','可以','知道了','明白了','懂了','收到','了解','嗯嗯','哦哦','好好','没问题','好嘞','好呀','OK'];
+        for (let p of patterns) {
+            if (clean === p || (clean.includes(p) && clean.length <= 4)) return true;
+        }
+        return false;
+    }
+
+    function getSeverity(desc, sceneId) {
+        if (sceneId === 's4-5') return 'severe';
+        const severe = ['找不到','丢了','丢失','不见了','消失','货没到','没收到','破损','断裂','变形','泡水','受潮','坏了','碎了','少货'];
+        for (let w of severe) { if (desc.includes(w)) return 'severe'; }
+        const medium = ['改期','改地址','拒收','电话打不通','超时','迟到','安装'];
+        for (let w of medium) { if (desc.includes(w)) return 'medium'; }
+        return 'simple';
+    }
+
+    function generateStatusAndProgress(severity, order) {
+        let hash = 0;
+        for (let i = 0; i < order.length; i++) { hash = ((hash << 5) - hash) + order.charCodeAt(i); hash |= 0; }
+        const idx = Math.abs(hash) % 2;
+        if (severity === 'severe') {
+            return {
+                status: idx === 0 ? '处理中' : '已处理',
+                progressNote: idx === 0 ? '⏳ 正在紧急核实货物位置，预计24小时内答复' : '✅ 已核实完毕'
+            };
+        } else if (severity === 'medium') {
+            return {
+                status: idx === 0 ? '处理中' : '已处理',
+                progressNote: idx === 0 ? '⏳ 正在协调处理中，预计6-12小时完成' : '✅ 已处理完成'
+            };
+        }
+        return { status: '已处理', progressNote: '✅ 已快速处理' };
+    }
+
+    // ================================================================
+    // 意见箱
+    // ================================================================
+    let feedbackItems = [];
+    let fbIdCounter = 0;
+
+    function addFeedback(source, order, content, sceneName) {
+        const now = new Date();
+        const item = {
+            id: ++fbIdCounter,
+            source: source,
+            order: order || '未提供',
+            content: content,
+            sceneName: sceneName || '—',
+            time: now.toLocaleString('zh-CN'),
+            status: '待处理',
+            timestamp: now.getTime()
+        };
+        feedbackItems.unshift(item);
+        renderFeedbackBox();
+        return item;
+    }
+
+    function renderFeedbackBox() {
+        const fbList = document.getElementById('fbList');
+        const fbCount = document.getElementById('fbCount');
+        fbCount.textContent = feedbackItems.length + ' 条';
+        if (feedbackItems.length === 0) {
+            fbList.innerHTML = `<div class="fb-empty"><i class="fas fa-comment-dots"></i>暂无建议，欢迎提交</div>`;
+            return;
+        }
+        let html = '';
+        for (let item of feedbackItems) {
+            const sourceLabel = item.source === 'employee' ? '👤 员工' : '👥 客户';
+            const sourceClass = item.source === 'customer' ? 'customer' : '';
+            const statusIcon = item.status === '待处理' ? 'fa-clock' : (item.status === '已采纳' ? 'fa-check' : 'fa-times');
+            const statusClass = item.status === '已采纳' ? 'done' : (item.status === '已驳回' ? 'rejected' : '');
+            html += `
+                <div class="fb-item">
+                    <div class="fb-top">
+                        <span class="source ${sourceClass}">${sourceLabel}</span>
+                        <span class="time">${item.time}</span>
+                    </div>
+                    <div class="fb-content">
+                        <span class="order-tag">📦 ${item.order}</span>
+                        ${item.content}
+                        ${item.sceneName !== '—' ? `<span style="font-size:11px;color:var(--text-secondary);margin-left:4px;">（${item.sceneName}）</span>` : ''}
+                    </div>
+                    <div class="fb-top">
+                        <span class="fb-status ${statusClass}"><i class="fas ${statusIcon}"></i> ${item.status}</span>
+                        <span style="font-size:11px;color:var(--text-secondary);">#${item.id}</span>
+                    </div>
+                </div>
+            `;
+        }
+        fbList.innerHTML = html;
+    }
+
+    // ================================================================
+    // 状态
+    // ================================================================
+    let activeSceneId = null;
+    let currentSceneData = null;
+    let currentRole = 'employee';
+    let pendingOrder = '';
+    let isProcessing = false;
+
+    // ================================================================
+    // DOM
+    // ================================================================
+    const entryPage = document.getElementById('entryPage');
+    const appContainer = document.getElementById('appContainer');
+    const appTitle = document.getElementById('appTitle');
+    const sidebar = document.getElementById('sidebar');
+    const employeePanel = document.getElementById('employeePanel');
+    const customerPanel = document.getElementById('customerPanel');
+    const navTree = document.getElementById('navTree');
+    const matchResult = document.getElementById('matchResult');
+    const candidateList = document.getElementById('candidateList');
+    const candidateItems = document.getElementById('candidateItems');
+    const matchWeight = document.getElementById('matchWeight');
+    const matchBadge = document.getElementById('matchBadge');
+    const solutionTabs = document.getElementById('solutionTabs');
+    const tabContent = document.getElementById('tabContent');
+    const tabNav = document.getElementById('tabNav');
+    const submitBtn = document.getElementById('submitBtn');
+    const orderInput = document.getElementById('orderInput');
+    const descInput = document.getElementById('descInput');
+    const fileInput = document.getElementById('fileInput');
+    const quickTags = document.querySelectorAll('.quick-tag');
+    const resultCategory = document.getElementById('resultCategory');
+    const resultScene = document.getElementById('resultScene');
+    const feedbackBtn = document.getElementById('feedbackBtn');
+    const modal = document.getElementById('feedbackModal');
+    const modalSceneName = document.getElementById('modalSceneName');
+    const fbText = document.getElementById('fbText');
+
+    const chatContainer = document.getElementById('chatContainer');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const welcomeTime = document.getElementById('welcomeTime');
+    const customerFeedbackBtn = document.getElementById('customerFeedbackBtn');
+    const custFbModal = document.getElementById('customerFeedbackModal');
+    const customerFbOrder = document.getElementById('customerFbOrder');
+    const customerFbText = document.getElementById('customerFbText');
+
+    const toast = document.getElementById('toast');
+
+    // ================================================================
+    // 入口/退出
+    // ================================================================
+    function enterApp(role) {
+        currentRole = role;
+        entryPage.style.display = 'none';
+        appContainer.classList.add('active');
+        appTitle.textContent = '· ' + (role === 'employee' ? '员工端' : '客户端');
+
+        if (role === 'employee') {
+            sidebar.classList.remove('hidden');
+            employeePanel.style.display = 'flex';
+            customerPanel.classList.remove('active');
+            if (!navTree.children.length) renderNav();
+            if (knowledgeData.length && knowledgeData[0].scenes.length && !activeSceneId) {
+                const first = knowledgeData[0].scenes[0];
+                activeSceneId = first.id;
+                currentSceneData = first;
+                selectScene(first.id);
+            }
+            renderFeedbackBox();
+        } else {
+            sidebar.classList.add('hidden');
+            employeePanel.style.display = 'none';
+            customerPanel.classList.add('active');
+            welcomeTime.textContent = new Date().toLocaleString('zh-CN');
+            chatInput.value = '';
+            chatInput.disabled = false;
+            chatSendBtn.disabled = false;
+            chatInput.focus();
+            pendingOrder = '';
+            isProcessing = false;
+        }
+    }
+
+    function goBack() {
+        appContainer.classList.remove('active');
+        entryPage.style.display = 'block';
+    }
+
+    // ================================================================
+    // Toast
+    // ================================================================
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+        toast.textContent = msg;
+        toast.className = 'toast show ' + type;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ================================================================
+    // 验证
+    // ================================================================
+    function validateOrder(order) {
+        return /^DDL\d{14}$/.test(order) || /^\d{14,18}$/.test(order);
+    }
+    function validateDesc(desc) {
+        return desc.trim().length >= 2 && !/^[\d\s]+$/.test(desc);
+    }
+
+    // ================================================================
+    // 员工端：导航树
+    // ================================================================
+    function renderNav() {
+        let html = '';
+        for (let cat of knowledgeData) {
+            html += `<li class="category">`;
+            html += `<div class="category-header"><i class="fas ${cat.icon}"></i> ${cat.name}<span class="arrow open"><i class="fas fa-chevron-right"></i></span></div>`;
+            html += `<ul class="scene-list open">`;
+            for (let s of cat.scenes) {
+                const active = s.id === activeSceneId ? 'active' : '';
+                html += `<li class="scene-item ${active}" data-id="${s.id}">${s.name}</li>`;
+            }
+            html += `</ul></li>`;
+        }
+        navTree.innerHTML = html;
+
+        document.querySelectorAll('.category-header').forEach(h => {
+            h.addEventListener('click', function() {
+                const list = this.nextElementSibling;
+                const arrow = this.querySelector('.arrow');
+                if (list) { list.classList.toggle('open'); arrow.classList.toggle('open'); }
+            });
+        });
+        document.querySelectorAll('.scene-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const id = this.dataset.id;
+                if (id) { activeSceneId = id; selectScene(id); }
+            });
+        });
+    }
+
+    // ================================================================
+    // 员工端：选中场景
+    // ================================================================
+    function selectScene(sceneId) {
+        let found = null, cat = null;
+        for (let c of knowledgeData) {
+            const s = c.scenes.find(sc => sc.id === sceneId);
+            if (s) { found = s; cat = c; break; }
+        }
+        if (!found) return;
+        activeSceneId = sceneId;
+        currentSceneData = found;
+        document.querySelectorAll('.scene-item').forEach(el => {
+            el.classList.toggle('active', el.dataset.id === sceneId);
+        });
+        matchResult.classList.remove('active');
+        renderSolution(found);
+        solutionTabs.classList.add('active');
+        resultCategory.textContent = cat.name;
+        resultScene.textContent = found.name;
+        matchWeight.textContent = '匹配度: 100%';
+        matchBadge.textContent = '已匹配 ✓';
+        matchBadge.style.background = 'var(--success)';
+        candidateList.style.display = 'none';
+        matchResult.classList.add('active');
+    }
+
+    // ================================================================
+    // 员工端：渲染方案
+    // ================================================================
+    function renderSolution(scene) {
+        const payHtml = scene.compensation && scene.compensation.length ? `
+            <table class="pay-table">
+                <thead><tr><th>等级</th><th>判定标准</th><th>金额</th><th>审批权限</th></tr></thead>
+                <tbody>${scene.compensation.map(c => `<tr><td>${c.level}</td><td>${c.criteria}</td><td>${c.amount}</td><td>${c.approval}</td></tr>`).join('')}</tbody>
+            </table>
+        ` : '无赔付标准';
+
+        const stepsHtml = scene.steps && scene.steps.length ? `<ol>${scene.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : '—';
+        const scriptWithCopy = `${scene.script || ''} <button class="copy-btn" onclick="copyScript(\`${scene.script || ''}\`)"><i class="fas fa-copy"></i> 复制</button>`;
+
+        const panes = {
+            steps: `<div class="pane-title"><i class="fas fa-list-ol"></i> 处置步骤</div><div class="pane-body">${stepsHtml}</div>`,
+            script: `<div class="pane-title"><i class="fas fa-comment"></i> 安抚话术</div><div class="pane-body">${scriptWithCopy}</div>`,
+            compensation: `<div class="pane-title"><i class="fas fa-hand-holding-usd"></i> 赔付标准</div><div class="pane-body">${payHtml}</div>`,
+            case: `<div class="pane-title"><i class="fas fa-clipboard-check"></i> 实操案例</div><div class="pane-body">${scene.case || '—'}</div>`,
+            note: `<div class="pane-title"><i class="fas fa-exclamation-triangle"></i> 注意事项</div><div class="pane-body"><div class="note-box">${scene.note || '无'}</div></div>`
+        };
+
+        let html = '';
+        const tabs = ['steps', 'script', 'compensation', 'case', 'note'];
+        tabs.forEach((key, idx) => {
+            const active = idx === 0 ? 'active' : '';
+            html += `<div class="tab-pane ${active}" data-pane="${key}">${panes[key]}</div>`;
+        });
+        tabContent.innerHTML = html;
+
+        tabNav.querySelectorAll('button').forEach(btn => {
+            btn.onclick = function() {
+                tabNav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const tab = this.dataset.tab;
+                tabContent.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab));
+            };
+        });
+        modalSceneName.textContent = scene.name;
+        solutionTabs.classList.add('active');
+    }
+
+    // ================================================================
+    // 复制话术
+    // ================================================================
+    window.copyScript = function(text) {
+        if (!text) return;
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => showToast('✅ 话术已复制', 'success')).catch(() => fallbackCopy(text));
+        } else { fallbackCopy(text); }
+    };
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('✅ 话术已复制', 'success');
+    }
+
+    // ================================================================
+    // 员工端：匹配方案
+    // ================================================================
+    function handleSubmit() {
+        const order = orderInput.value.trim();
+        const desc = descInput.value.trim();
+
+        orderInput.classList.remove('error');
+        descInput.classList.remove('error');
+
+        let hasError = false;
+        if (!order || !validateOrder(order)) {
+            orderInput.classList.add('error');
+            showToast('❌ 运单号格式错误', 'error');
+            hasError = true;
+        }
+        if (!desc || !validateDesc(desc)) {
+            descInput.classList.add('error');
+            if (!hasError) showToast('❌ 请填写有效的异常描述（至少2个汉字）', 'error');
+            hasError = true;
+        }
+        if (hasError) return;
+
+        const matches = matchByKeywords(desc);
+        if (matches.length === 0) {
+            showToast('⚠️ 未能匹配到合适场景', 'error');
+            return;
+        }
+
+        const best = matches[0];
+        const pct = calcMatchPercent(best.score, best.scene.keywords ? best.scene.keywords.length : 1);
+
+        currentSceneData = best.scene;
+        activeSceneId = best.scene.id;
+
+        resultCategory.textContent = best.cat.name;
+        resultScene.textContent = best.scene.name;
+        matchWeight.textContent = '匹配度: ' + Math.min(pct, 95) + '%';
+
+        if (pct >= 60) {
+            matchBadge.textContent = '已匹配 ✓';
+            matchBadge.style.background = 'var(--success)';
+        } else if (pct >= 30) {
+            matchBadge.textContent = '待确认 ⚠️';
+            matchBadge.style.background = 'var(--warning)';
+        } else {
+            matchBadge.textContent = '低匹配 ⚠️';
+            matchBadge.style.background = 'var(--danger)';
+        }
+
+        if (matches.length > 1 && matches[1].score >= best.score * 0.5) {
+            candidateList.style.display = 'block';
+            candidateItems.innerHTML = matches.slice(1, 4).map(m => {
+                const p = calcMatchPercent(m.score, m.scene.keywords ? m.scene.keywords.length : 1);
+                return `<span class="cand" onclick="switchScene('${m.scene.id}')">${m.cat.name} · ${m.scene.name} <span class="score">${Math.min(p, 90)}%</span></span>`;
+            }).join('');
+        } else {
+            candidateList.style.display = 'none';
+        }
+
+        matchResult.classList.add('active');
+        renderSolution(best.scene);
+        solutionTabs.classList.add('active');
+
+        document.querySelectorAll('.scene-item').forEach(el => {
+            el.classList.toggle('active', el.dataset.id === best.scene.id);
+        });
+
+        showToast('✅ 已匹配到方案', 'success');
+    }
+
+    window.switchScene = function(sceneId) {
+        selectScene(sceneId);
+        showToast('✅ 已切换场景', 'success');
+    };
+
+    submitBtn.addEventListener('click', handleSubmit);
+    descInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
+    });
+    quickTags.forEach(tag => {
+        tag.addEventListener('click', function() {
+            descInput.value = this.dataset.desc;
+            descInput.classList.remove('error');
+        });
+    });
+    orderInput.addEventListener('input', function() {
+        if (this.value.trim() && validateOrder(this.value.trim())) this.classList.remove('error');
+    });
+    descInput.addEventListener('input', function() {
+        if (this.value.trim() && validateDesc(this.value)) this.classList.remove('error');
+    });
+
+    // ================================================================
+    // 员工端：反馈 → 存入意见箱
+    // ================================================================
+    feedbackBtn.addEventListener('click', () => {
+        if (!activeSceneId) { showToast('⚠️ 请先选择一个场景', 'error'); return; }
+        modal.classList.add('active');
+        fbText.value = '';
+    });
+    document.getElementById('modalCancel').addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+    document.getElementById('modalSubmit').addEventListener('click', () => {
+        const val = fbText.value.trim();
+        if (!val || val.length < 4) { showToast('❌ 建议内容至少4个字', 'error'); return; }
+        const order = orderInput.value.trim() || '未提供';
+        const sceneName = currentSceneData ? currentSceneData.name : '—';
+        addFeedback('employee', order, val, sceneName);
+        showToast('✅ 建议已提交到意见箱！', 'success');
+        modal.classList.remove('active');
+    });
+
+    // ================================================================
+    // 客户反馈 → 存入意见箱
+    // ================================================================
+    customerFeedbackBtn.addEventListener('click', () => {
+        const order = pendingOrder || '未提供';
+        customerFbOrder.textContent = order;
+        customerFbText.value = '';
+        custFbModal.classList.add('active');
+    });
+
+    document.getElementById('customerFbCancel').addEventListener('click', () => {
+        custFbModal.classList.remove('active');
+    });
+    custFbModal.addEventListener('click', (e) => {
+        if (e.target === custFbModal) custFbModal.classList.remove('active');
+    });
+    document.getElementById('customerFbSubmit').addEventListener('click', () => {
+        const val = customerFbText.value.trim();
+        if (!val || val.length < 4) { showToast('❌ 建议内容至少4个字', 'error'); return; }
+        const order = customerFbOrder.textContent || '未提供';
+        addFeedback('customer', order, val, '—');
+        showToast('✅ 感谢您的建议！已存入意见箱', 'success');
+        custFbModal.classList.remove('active');
+    });
+
+    // ================================================================
+    // 客户端：对话小助手
+    // ================================================================
+    function addChatMessage(type, content, extra = null) {
+        const time = new Date().toLocaleString('zh-CN');
+        const isUser = type === 'user';
+        const avatarIcon = isUser ? '👤' : '🤖';
+        let bubbleContent = content;
+
+        if (type === 'assistant' && extra) {
+            const d = extra;
+            const statusMap = { '已处理': 'resolved', '处理中': 'processing', '待处理': 'pending' };
+            const statusEmoji = { '已处理': '✅', '处理中': '⏳', '待处理': '⏰' };
+            let compHtml = d.compensationSummary ? `
+                <div class="compensation-box">
+                    <div class="label"><i class="fas fa-hand-holding-usd"></i> 赔付方案</div>
+                    <div>${d.compensationSummary}</div>
+                </div>
+            ` : '';
+            let progHtml = d.progressNote ? `<div class="progress-note">${d.progressNote}</div>` : '';
+            let comfortText = d.status === '处理中' ? '请您耐心等待，我们正在加急处理。有进展会第一时间通知您。' :
+                              d.status === '已处理' ? '您的异常已妥善处理，如有任何后续问题，随时联系我们。感谢您的理解与支持！' :
+                              '感谢您的耐心等待，我们会尽快处理。';
+
+            bubbleContent = `
+                <span class="status-badge ${statusMap[d.status]}">${statusEmoji[d.status]} ${d.status}</span>
+                <div style="font-weight:600;font-size:16px;margin-bottom:4px;">${d.cat} · ${d.scene}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">运单号：${d.order} · 更新：${time}</div>
+                <div class="script-box">
+                    <div class="label"><i class="fas fa-comment-dots"></i> 官方答复</div>
+                    <div class="text">${d.script}</div>
+                </div>
+                ${compHtml}
+                ${progHtml}
+                <div class="comfort"><i class="fas fa-heart"></i> ${comfortText}</div>
+            `;
+        }
+
+        const msgHtml = `
+            <div class="chat-message ${isUser ? 'user' : ''}">
+                <div class="avatar-sm">${avatarIcon}</div>
+                <div class="bubble">
+                    ${bubbleContent}
+                    <span class="time">${time}</span>
+                </div>
+            </div>
+        `;
+        chatContainer.insertAdjacentHTML('beforeend', msgHtml);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function handleChatSend() {
+        if (isProcessing) return;
+
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        addChatMessage('user', text);
+        chatInput.value = '';
+        chatInput.disabled = true;
+        chatSendBtn.disabled = true;
+        isProcessing = true;
+
+        let order = pendingOrder;
+        const orderMatch = text.match(/(DDL\d{14})|(\d{14,18})/);
+        if (orderMatch && validateOrder(orderMatch[0])) {
+            order = orderMatch[0];
+            pendingOrder = order;
+        }
+
+        if (!order) {
+            setTimeout(() => {
+                addChatMessage('assistant', '🔍 请先告诉我您的运单号（例如 DDL20260623001034），我才能帮您查询～');
+                chatInput.disabled = false; chatSendBtn.disabled = false; isProcessing = false; chatInput.focus();
+            }, 200);
+            return;
+        }
+
+        let desc = text.replace(order, '').trim();
+        const cleanDesc = desc.replace(/[，。！？、,.\s]/g, '').trim();
+
+        if (isChitChat(cleanDesc) || cleanDesc.length === 0) {
+            const replies = ['😊 好的，如果有什么问题随时问我～', '🙂 嗯嗯，我随时在这里为您服务。', '👍 收到！需要我帮您查什么吗？', '😄 好的，有需要再找我哦。'];
+            setTimeout(() => {
+                addChatMessage('assistant', replies[Math.floor(Math.random() * replies.length)]);
+                chatInput.disabled = false; chatSendBtn.disabled = false; isProcessing = false; chatInput.focus();
+            }, 200);
+            return;
+        }
+
+        const matches = matchByKeywords(desc);
+        let matchedCat = '订单变动', matchedScene = '货物丢失/未送达',
+            matchedScript = '非常抱歉，您的货物在运输途中出现了异常，我们正在紧急核实具体位置和原因，24小时内给您答复。请放心，我们会负责到底。',
+            matchedComp = '确认丢失：全额退款或补发新机 + 赔付售价10%-15%补偿券。', matchedSceneId = 's4-5';
+
+        if (matches.length > 0) {
+            const best = matches[0];
+            matchedCat = best.cat.name; matchedScene = best.scene.name;
+            matchedScript = best.scene.script || matchedScript;
+            matchedComp = best.scene.compensationSummary || matchedComp;
+            matchedSceneId = best.scene.id;
+        }
+
+        const severity = getSeverity(desc, matchedSceneId);
+        const statusInfo = generateStatusAndProgress(severity, order);
+
+        setTimeout(() => {
+            addChatMessage('assistant', '', {
+                order, cat: matchedCat, scene: matchedScene,
+                status: statusInfo.status, script: matchedScript,
+                compensationSummary: matchedComp, progressNote: statusInfo.progressNote
+            });
+            chatInput.disabled = false; chatSendBtn.disabled = false; isProcessing = false; chatInput.focus();
+        }, 350);
+    }
+
+    chatSendBtn.addEventListener('click', handleChatSend);
+    chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); if (!chatInput.disabled && !isProcessing) handleChatSend(); }
+    });
+
+    // ================================================================
+    // 初始化
+    // ================================================================
+    function init() {
+        entryPage.style.display = 'block';
+        appContainer.classList.remove('active');
+        renderNav();
+        if (knowledgeData.length && knowledgeData[0].scenes.length) {
+            const first = knowledgeData[0].scenes[0];
+            activeSceneId = first.id;
+            currentSceneData = first;
+            selectScene(first.id);
+        }
+        welcomeTime.textContent = new Date().toLocaleString('zh-CN');
+        renderFeedbackBox();
+        // 示例
+        addFeedback('employee', 'DDL20260623001034', '建议增加"送货上门时客户不在家"的处理方案', '—');
+        addFeedback('customer', 'DDL20260623002045', '赔付流程太慢了，希望能加快', '—');
+        addFeedback('employee', 'DDL20260623001567', '话术模板可以更口语化一些', '—');
+    }
+    init();
+</script>
+</body>
+</html>
